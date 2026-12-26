@@ -6,8 +6,8 @@ let status=document.getElementById('status'),secret=location.hash.substring(1)
 if(!/^[A-Za-z0-9_-]{43}$/.test(secret)){status.textContent='Для этой игры нужна полная ссылка с приглашением.';return}
 try{
 let key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
-let count=59,ok=0,files=await Promise.all(Array.from({length:count},async(_,i)=>{
-let resp=await fetch('part'+i+'.bin');if(!resp.ok)throw Error('load')
+let count=101,ok=0,files=await Promise.all(Array.from({length:count},async(_,i)=>{
+let resp=await fetch('r2-'+i+'.bin');if(!resp.ok)throw Error('load')
 let a=await resp.arrayBuffer();status.textContent='Загрузка   '+Math.round(100*++ok/count)+' %';return a}))
 let raw=await new Blob(files).arrayBuffer()
 let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))
