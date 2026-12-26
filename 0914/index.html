@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Лето</title><style>body{display:grid;place-items:center;min-height:100svh;background:#121015;color:#fff4ea;text-align:center;margin:0;font:20px/1.6 Georgia}i{color:#eb7070}p{max-width:28em;margin:28px}</style>
+<p id="status">Загрузка…</p>
+<script>
+(async()=>{
+let status=document.getElementById('status'),secret=location.hash.substring(1)
+if(!/^[A-Za-z0-9_-]{43}$/.test(secret)){status.textContent='Для этой игры нужна полная ссылка с приглашением.';return}
+try{
+let key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+let count=59,ok=0,files=await Promise.all(Array.from({length:count},async(_,i)=>{
+let resp=await fetch('part'+i+'.bin');if(!resp.ok)throw Error('load')
+let a=await resp.arrayBuffer();status.textContent='Загрузка   '+Math.round(100*++ok/count)+' %';return a}))
+let raw=await new Blob(files).arrayBuffer()
+let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12))
+let html=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+document.open();document.write(html);document.close()
+}catch(e){status.textContent='Игра не открылась. Проверь полную ссылку и подключение, затем обнови страницу в Safari или Chrome.'}
+})()
+</script></html>
